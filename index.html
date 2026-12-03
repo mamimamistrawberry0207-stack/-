@@ -253,6 +253,8 @@ persist();
 }
 function openModal(c,isNew=false){
 $("deleteArea").style.display=isNew?"none":"block";
+$("photoArea").style.display=isNew?"none":"block";
+$("removePhotoButton").style.display=c.photo?"block":"none";
 editing=isNew?null:c.id;
 $("modalTitle").textContent=isNew?"カードを追加":"カードを編集";
 [
@@ -376,6 +378,7 @@ try{
 const blob=await resizeImage(file);
 await savePhoto(c.id,blob);
 c.photo=true;
+$("removePhotoButton").style.display="block";
 persist();
 }catch{
 alert("写真の保存に失敗しました");
