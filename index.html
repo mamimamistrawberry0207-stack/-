@@ -48,6 +48,14 @@ header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur
 <button onclick="closeModal()">キャンセル</button>
 <button class="save" onclick="saveCard()">保存</button>
 </div>
+<div id="photoArea" style="margin-top:10px">
+  <button type="button" onclick="chooseCurrentPhoto()" style="width:100%;padding:11px;border:1px solid #efdce9;border-radius:12px;background:#fff;font-weight:700">
+    📷 写真を登録・変更
+  </button>
+  <button id="removePhotoButton" type="button" onclick="removeCurrentPhoto()" style="width:100%;margin-top:8px;padding:11px;border:1px solid #f2b5ca;border-radius:12px;background:#fff0f5;color:#d04479;font-weight:700">
+    🗑️ 写真を削除
+  </button>
+</div>
 <div id="deleteArea" style="margin-top:10px">
 <button id="deleteCardButton" onclick="deleteCardFromModal()"
  style="width:100%;padding:11px;border:1px solid #f2b5ca;border-radius:12px;background:#fff0f5;color:#d04479;font-weight:700">
@@ -70,13 +78,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 cards.forEach(c=>delete c.memo);
 function openDB(){
-return new Promise((resolve,reject)=>{
+ return new Promise((resolve,reject)=>{
 const req=indexedDB.open(DB_NAME,DB_VERSION);
 req.onupgradeneeded=()=>{
 const db=req.result;
 if(!db.objectStoreNames.contains(STORE_NAME)){
 db.createObjectStore(STORE_NAME);
- }
+}
 };
 req.onsuccess=()=>resolve(req.result);
 req.onerror=()=>reject(req.error);
@@ -184,10 +192,6 @@ $("grid").innerHTML=list.map(c=>`
 <button onclick="change('${encodeURIComponent(c.id)}',1)">＋</button>
 </div>
 <button class="edit" onclick="editCard('${encodeURIComponent(c.id)}')">編集</button>
-<div class="photo-actions">
-<button onclick="choosePhoto('${encodeURIComponent(c.id)}')">📷 写真登録</button>
-${c.photo?`<button onclick="removePhoto('${encodeURIComponent(c.id)}')">🗑️ 写真削除</button>`:""}
-</div>
 </article>
 `).join("");
 for(const c of list){
@@ -314,9 +318,23 @@ cards.push(v);
 closeModal();
 persist();
 }
-function choosePhoto(id){
-photoTargetId=decodeURIComponent(id);
-$("photoFile").click();
+function choosePhoto(id)
+{photoTargetId=decodeURIComponent(id);
+$("photoFile").click();}
+function chooseCurrentPhoto(){
+  if(editing!==null){
+    choosePhoto(encodeURIComponent(editing));
+  }
+}
+
+async function removeCurrentPhoto(){
+  if(editing===null)return;
+
+  const c=cards.find(x=>x.id===editing);
+  if(!c || !c.photo)return;
+
+  await removePhoto(encodeURIComponent(editing));
+  $("removePhotoButton").style.display="none";
 }
 function resizeImage(file,maxSize=1600,quality=0.90){
 return new Promise((resolve,reject)=>{
