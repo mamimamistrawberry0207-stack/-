@@ -217,8 +217,9 @@ area.innerHTML='<div class="photo-placeholder">📷 写真未登録</div>';
 area.innerHTML='<div class="photo-placeholder">📷 写真を読み込めません</div>';
 }
 }
-const owned=cards.filter(c=>c.owned>0).length;
-const total=cards.length;
+const statCards=sf?cards.filter(c=>c.set===sf):cards;
+const owned=statCards.filter(c=>c.owned>0).length;
+const total=statCards.length;
 const p=Math.round(owned/Math.max(total,1)*100);
 $("owned").textContent=owned;
 $("total").textContent=total;
